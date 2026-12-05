@@ -1,0 +1,22 @@
+[Unit]
+Description=Lamaran (CoverLetter-Bot, Next.js)
+After=network.target postgresql.service
+
+[Service]
+User=lamaran
+Group=lamaran
+WorkingDirectory=/var/www/personal/CoverLetter-Bot
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStartPre=/usr/bin/node --env-file=.env scripts/migrate.mjs
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3030
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/personal/CoverLetter-Bot/.next/cache
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

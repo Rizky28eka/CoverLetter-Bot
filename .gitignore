@@ -1,23 +1,19 @@
-# Python
-__pycache__/
-*.pyc
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
 
-# Virtual Environment
-venv/
-
-# Environment variables
+# Rahasia dan data pribadi
 .env
+.env.*
+!.env.example
+*.pdf
+config.json
 
-# Output files
-output/
-application_history.json
-application_history.db
-
-# IDE / Editor specific
+.DS_Store
 .idea/
 .vscode/
-.DS_Store
-# Personal data: copy config.json.example to config.json locally
-config.json
-*.pdf
-.DS_Store
+.next-test/
+shots/

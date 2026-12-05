@@ -1,127 +1,50 @@
-# Cover Letter Bot
+# Lamaran (CoverLetter-Bot)
 
-## Deskripsi
-
-Cover Letter Bot adalah aplikasi web yang membantu Anda membuat surat lamaran kerja, email ucapan terima kasih, dan email tindak lanjut secara otomatis menggunakan kecerdasan buatan (AI). Aplikasi ini dibangun dengan Python dan Streamlit, dan menggunakan model AI generatif dari Google untuk menghasilkan teks yang profesional dan relevan.
+Aplikasi web untuk membuat surat lamaran dengan AI (Google Gemini), menilai kecocokan CV dengan lowongan, dan melacak lamaran kerja.
 
 ## Fitur
 
-- **Pembuatan Dokumen Otomatis:** Buat surat lamaran, email ucapan terima kasih, dan email tindak lanjut yang dipersonalisasi.
-- **Analisis Cerdas:** Menganalisis CV dan deskripsi pekerjaan (dari URL atau teks) untuk menghitung skor kecocokan.
-- **Saran Peningkatan CV:** Dapatkan saran konkret untuk meningkatkan CV Anda agar lebih sesuai dengan pekerjaan yang Anda lamar.
-- **Antarmuka Web Interaktif:** Aplikasi ini menyediakan antarmuka web yang sederhana dan intuitif yang dibangun dengan Streamlit.
-- **Personalisasi Mudah:** Edit dan simpan data pribadi Anda (nama, kontak, keahlian, dll.) langsung di dalam aplikasi.
-- **Riwayat Lamaran:** Lacak semua surat lamaran yang telah Anda buat melalui database lokal.
-- **Pengiriman Email:** Kirim dokumen yang dihasilkan langsung dari aplikasi (memerlukan konfigurasi email).
+- Akun terpisah per pengguna; pendaftaran terbuka (atau hanya undangan dengan `REGISTRATION_OPEN=0`; teks halaman publik mengandaikan mode terbuka).
+- Profil pelamar dan unggah CV (PDF berisi teks, maksimal 5 MB).
+- Lamaran dengan status, tanggal, catatan, pencarian; deskripsi lowongan bisa diambil dari URL atau ditempel.
+- Surat lamaran (dengan skor kecocokan, kelebihan, kekurangan), email terima kasih, email tindak lanjut, saran CV.
+- Sunting hasil, salin, unduh PDF/DOCX, kirim lewat SMTP milik pengguna.
+- Batas pemakaian AI harian per pengguna dan gabungan.
 
-## Prasyarat
+## Teknologi
 
-- Python 3.8+
-- Akses ke `pip` (Python package installer)
+Next.js (App Router, TypeScript), PostgreSQL, Tailwind CSS. Perlu Node.js 22 atau lebih baru.
 
-## Instalasi
-
-1.  **Kloning Repositori:**
-    ```bash
-    git clone https://github.com/Rizky28eka/CoverLetter-Bot.git
-    cd CoverLetter-Bot
-    ```
-
-2.  **Buat dan Aktifkan Lingkungan Virtual:**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # Di Windows, gunakan `venv\Scripts\activate`
-    ```
-
-3.  **Instal Dependensi:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Konfigurasi Proyek:**
-
-    Aplikasi ini memerlukan dua file konfigurasi utama: `.env` untuk kunci API rahasia dan `config.json` untuk data pribadi Anda.
-
-    a. **Konfigurasi Kunci API (`.env`):**
-    - Salin file contoh `.env.example` menjadi file baru bernama `.env`.
-      ```bash
-      cp .env.example .env
-      ```
-    - Buka file `.env` dan masukkan Google Gemini API Key Anda.
-      ```dotenv
-      GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-      ```
-    - (Opsional) Jika Anda ingin menggunakan fitur pengiriman email, tambahkan kredensial email Anda.
-      ```dotenv
-      EMAIL_PASSWORD="YOUR_EMAIL_APP_PASSWORD"
-      ```
-
-    b. **Konfigurasi Data Pelamar (`config.json`):**
-    - Salin file contoh `config.json.example` menjadi file baru bernama `config.json`.
-      ```bash
-      cp config.json.example config.json
-      ```
-    - Buka file `config.json` dan isi dengan data pribadi Anda. Anda juga dapat mengedit data ini nanti melalui antarmuka aplikasi.
-
-## Cara Menjalankan Aplikasi
-
-Setelah dependensi terinstal dan konfigurasi selesai, jalankan aplikasi menggunakan perintah berikut:
+## Pengembangan
 
 ```bash
-streamlit run app.py
+npm ci
+cp .env.example .env   # lalu isi nilainya
+npm run migrate
+npm run create-admin -- anda@contoh.com
+npm run dev            # http://localhost:3031
 ```
 
-Aplikasi akan terbuka secara otomatis di browser Anda pada alamat `http://localhost:8501`.
+## Pengujian
 
-## Troubleshooting
-
-**Error `Failed to fetch dynamically imported module` atau Masalah Tampilan di Browser**
-
-Terkadang, Streamlit dapat mengalami masalah dengan file cache di browser setelah pembaruan atau pada eksekusi pertama. Error ini biasanya muncul di konsol JavaScript browser.
-
-**Solusi:**
-1.  **Hapus Cache Browser:** Lakukan "hard refresh" dan hapus cache browser Anda. (Contoh di Chrome: `Cmd+Shift+R` di Mac, `Ctrl+Shift+R` di Windows).
-2.  **Instalasi Ulang Streamlit:** Jika masalah berlanjut, lakukan instalasi ulang Streamlit untuk memastikan tidak ada file yang korup.
-    ```bash
-    pip uninstall -y streamlit
-    pip cache purge
-    pip install streamlit
-    ```
-3.  **Jalankan Ulang Aplikasi:** Hentikan server (`Ctrl+C` di terminal) dan jalankan kembali.
-
-## Struktur Proyek
-
-```
-CoverLetter-Bot/
-├── .env.example
-├── .gitignore
-├── app.py
-├── config.json
-├── config.json.example
-├── CV Kerja.pdf
-├── pytest.ini
-├── README.md
-├── requirements.txt
-├── src/
-│   ├── __init__.py
-│   ├── ai_service.py
-│   ├── cv_parser.py
-│   ├── email_sender.py
-│   ├── history_manager.py
-│   └── job_parser.py
-├── templates/
-│   └── template_surat_lamaran.txt
-└── tests/
-    └── ...
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build:test && npm run test:e2e
 ```
 
-- **`app.py`**: File utama aplikasi Streamlit.
-- **`config.json`**: File konfigurasi untuk data pelamar.
-- **`src/`**: Direktori berisi modul-modul utama:
-    - `ai_service.py`: Berinteraksi dengan Gemini API.
-    - `cv_parser.py`: Mengekstrak teks dari PDF.
-    - `email_sender.py`: Mengirim email.
-    - `history_manager.py`: Mengelola database riwayat.
-    - `job_parser.py`: Mengekstrak deskripsi pekerjaan dari URL.
-- **`templates/`**: Berisi templat teks.
-- **`tests/`**: Berisi unit tests untuk aplikasi.
+Tes e2e **menghapus isi** database `TEST_DATABASE_URL` (namanya wajib berakhiran `_test`). Gemini dan SMTP ditiru, jadi tidak butuh kunci asli.
+
+## Server
+
+| Hal | Lokasi |
+|---|---|
+| Layanan | `deploy/lamaran.service` → `/etc/systemd/system/`, port 127.0.0.1:3030, pengguna sistem `lamaran` |
+| Nginx | `deploy/nginx-lamaran.hellobolo.id.conf` |
+| Cadangan | `deploy/backup.sh`, dijadwalkan di `/etc/cron.d/lamaran-backup`, hasil di `/var/backups/lamaran/` |
+| Rahasia | `.env` (`root:lamaran`, mode 640) |
+
+Setelah mengubah kode: `sudo deploy/update.sh`. Setelah mengubah `.env`: `sudo systemctl restart lamaran`.
+
+Mengganti `APP_SECRET` membuat kata sandi SMTP yang tersimpan tidak bisa dibaca; pengguna harus mengisinya lagi.
