@@ -98,27 +98,50 @@ export function parseResult(raw: string, scored: boolean): Generated {
   };
 }
 
-export const aiConfigured = () => Boolean(process.env.GEMINI_API_KEY);
+// GEMINI_API_KEY lalu GEMINI_API_KEY_2, _3, dst. sebagai cadangan.
+export function apiKeys(env: Record<string, string | undefined> = process.env): string[] {
+  const names = Object.keys(env).filter((n) => /^GEMINI_API_KEY(_\d+)?$/.test(n));
+  const order = (n: string) => Number(n.split("_")[3] ?? 1);
+  return [...new Set(names.sort((a, b) => order(a) - order(b)).map((n) => env[n]?.trim() ?? "").filter(Boolean))];
+}
+
+// Kegagalan yang mungkin tidak terjadi pada kunci lain.
+const RETRY_STATUS = new Set([401, 402, 403, 429, 500, 503]);
+
+export async function withKeyFallback<T>(keys: string[], run: (key: string) => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await run(keys[i]);
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      if (i + 1 >= keys.length || !status || !RETRY_STATUS.has(status)) throw error;
+      console.warn(`Kunci Gemini ke-${i + 1} gagal (${status}), mencoba kunci berikutnya.`);
+    }
+  }
+}
+
+export const aiConfigured = () => apiKeys().length > 0;
 
 export async function generate(input: GenerateInput): Promise<Generated> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new UserError("Fitur AI belum aktif: GEMINI_API_KEY belum diisi di server.");
+  const keys = apiKeys();
+  if (!keys.length) throw new UserError("Fitur AI belum aktif: GEMINI_API_KEY belum diisi di server.");
   const scored = input.type === "surat_lamaran" && Boolean(input.application.job_description.trim());
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: { timeout: 90_000, ...(process.env.GEMINI_BASE_URL ? { baseUrl: process.env.GEMINI_BASE_URL } : {}) },
-  });
-  try {
-    const response = await ai.models.generateContent({
+  const call = (apiKey: string) =>
+    new GoogleGenAI({
+      apiKey,
+      httpOptions: { timeout: 90_000, ...(process.env.GEMINI_BASE_URL ? { baseUrl: process.env.GEMINI_BASE_URL } : {}) },
+    }).models.generateContent({
       model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
       contents: buildPrompt(input),
       config: { systemInstruction: SYSTEM, responseMimeType: "application/json", responseSchema: responseSchema(input.type, scored) },
     });
+  try {
+    const response = await withKeyFallback(keys, call);
     return parseResult(response.text ?? "", scored);
   } catch (error) {
     console.error("Gagal memanggil Gemini:", error instanceof Error ? error.message : error);
     const status = (error as { status?: number }).status;
-    if (status === 429) throw new UserError("Kuota Gemini sedang habis. Coba lagi nanti.");
+    if (status === 402 || status === 429) throw new UserError("Kuota Gemini sedang habis. Coba lagi nanti.");
     if (status === 400 || status === 401 || status === 403) throw new UserError("Gemini menolak permintaan. Periksa kunci API di server.");
     if (status === 404) throw new UserError("Model Gemini tidak ditemukan. Periksa GEMINI_MODEL di server.");
     throw new UserError("AI gagal membuat dokumen. Silakan coba lagi.");
